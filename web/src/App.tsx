@@ -9,9 +9,10 @@ import { ProvidersPage } from './pages/Providers'
 import { UsersPage } from './pages/Users'
 import { UserGroupsPage } from './pages/UserGroups'
 import { GrantsPage } from './pages/Grants'
+import { AuditPage } from './pages/Audit'
 import { SettingsPage } from './pages/Settings'
 
-type Page = 'overview' | 'secrets' | 'grants' | 'users' | 'usergroups' | 'providers' | 'settings'
+type Page = 'overview' | 'secrets' | 'grants' | 'users' | 'usergroups' | 'providers' | 'audit' | 'settings'
 
 const NAV: { group: string; items: { page: Page; label: string }[] }[] = [
   { group: '', items: [{ page: 'overview', label: '总览' }] },
@@ -25,7 +26,7 @@ const NAV: { group: string; items: { page: Page; label: string }[] }[] = [
     ],
   },
   { group: '接入', items: [{ page: 'providers', label: 'Provider' }] },
-  { group: '系统', items: [{ page: 'settings', label: '设置' }] },
+  { group: '系统', items: [{ page: 'audit', label: '审计' }, { page: 'settings', label: '设置' }] },
 ]
 
 export default function App() {
@@ -137,6 +138,7 @@ export default function App() {
             {page === 'users' && <UsersPage onChanged={refreshOverview} />}
             {page === 'usergroups' && <UserGroupsPage onChanged={refreshOverview} />}
             {page === 'providers' && <ProvidersPage onChanged={refreshOverview} />}
+            {page === 'audit' && <AuditPage />}
             {page === 'settings' && <SettingsPage />}
           </ErrorBoundary>
         </div>

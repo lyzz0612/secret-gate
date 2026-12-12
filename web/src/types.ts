@@ -108,3 +108,42 @@ export interface Rejection {
   reason: string
   source_ip: string
 }
+
+export interface AuditDetail {
+  method?: 'manual' | 'auto'
+  instance?: string
+  group?: string
+  format?: string
+  role?: string
+  masked?: boolean
+  keys?: string[]
+  reason?: string
+}
+
+export interface AuditEvent {
+  id: number
+  created_at: string
+  event_type: 'user.register' | 'auth' | 'secret.export'
+  result: 'success' | 'failure'
+  user_id?: number
+  provider_type: string
+  external_id: string
+  display: string
+  source_ip: string
+  detail?: AuditDetail
+}
+
+export interface AuditQuery {
+  user: string
+  event_type: string
+  result: string
+  from: string
+  to: string
+}
+
+export interface AuditResult {
+  events: AuditEvent[]
+  total: number
+  page: number
+  page_size: number
+}

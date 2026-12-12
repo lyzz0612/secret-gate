@@ -1,4 +1,4 @@
-import type { Grant, PluginType, Provider, Rejection, Rule, UserRow } from './types'
+import type { AuditQuery, AuditResult, Grant, PluginType, Provider, Rejection, Rule, UserRow } from './types'
 
 export class ApiError extends Error {
   constructor(
@@ -122,6 +122,19 @@ export const api = {
   deleteGrant: (id: number) => req(`/admin/api/grants/${id}`, { method: 'DELETE' }),
   rejections: () => req('/admin/api/rejections') as Promise<Rejection[]>,
 
+  // ---- 审计 ----
+  auditEvents: (q: AuditQuery & { page: number; limit: number }) => {
+    const p = new URLSearchParams()
+    if (q.user.trim()) p.set('user', q.user.trim())
+    if (q.event_type) p.set('event_type', q.event_type)
+    if (q.result) p.set('result', q.result)
+    if (q.from) p.set('from', toISO(q.from))
+    if (q.to) p.set('to', toISO(q.to))
+    p.set('page', String(q.page))
+    p.set('limit', String(q.limit))
+    return req(`/admin/api/audit?${p.toString()}`) as Promise<AuditResult>
+  },
+
   // ---- 运行时设置 ----
   settings: () => req('/admin/api/settings') as Promise<{ token_ttl_minutes: number }>,
   putSettings: (tokenTtlMinutes: number) =>
@@ -135,4 +148,10 @@ export const api = {
   userGroupMembers: (id: number) => req(`/admin/api/user-groups/${id}/members`) as Promise<UserRow[]>,
   setUserGroupMembers: (id: number, userIds: number[]) =>
     req(`/admin/api/user-groups/${id}/members`, { method: 'PUT', body: JSON.stringify({ user_ids: userIds }) }),
+}
+
+// toISO 把 datetime-local 的本地时间转成 RFC3339（服务端按 UTC 比较）。
+function toISO(local: string) {
+  const t = new Date(local)
+  return Number.isNaN(t.getTime()) ? local : t.toISOString()
 }
