@@ -53,8 +53,8 @@ func fakeOIDC(t *testing.T, key *rsa.PrivateKey, kid string) *httptest.Server {
 	jwks := map[string]any{
 		"keys": []map[string]any{{
 			"kty": "RSA", "kid": kid, "alg": "RS256", "use": "sig",
-			"n":   b64url(key.N.Bytes()),
-			"e":   b64url(big.NewInt(int64(key.E)).Bytes()),
+			"n": b64url(key.N.Bytes()),
+			"e": b64url(big.NewInt(int64(key.E)).Bytes()),
 		}},
 	}
 	var ts *httptest.Server
@@ -94,17 +94,17 @@ func mintJWT(t *testing.T, key *rsa.PrivateKey, kid string, claims map[string]an
 func defaultClaims(issuer, aud string) map[string]any {
 	return map[string]any{
 		"iss": issuer, "aud": aud,
-		"exp": time.Now().Add(5 * time.Minute).Unix(),
-		"iat": time.Now().Unix(),
-		"sub": "repo:lyzz0612/minigames:ref:refs/heads/main",
-		"repository":           "lyzz0612/minigames",
-		"repository_id":        987654321,
-		"repository_owner":     "lyzz0612",
-		"repository_owner_id":  12345,
-		"event_name":           "push",
-		"ref":                  "refs/heads/main",
-		"workflow":             "release",
-		"actor":                "lyzz0612",
+		"exp":                   time.Now().Add(5 * time.Minute).Unix(),
+		"iat":                   time.Now().Unix(),
+		"sub":                   "repo:lyzz0612/minigames:ref:refs/heads/main",
+		"repository":            "lyzz0612/minigames",
+		"repository_id":         987654321,
+		"repository_owner":      "lyzz0612",
+		"repository_owner_id":   12345,
+		"event_name":            "push",
+		"ref":                   "refs/heads/main",
+		"workflow":              "release",
+		"actor":                 "lyzz0612",
 		"repository_visibility": "private",
 	}
 }
@@ -169,18 +169,18 @@ func newExportEnvWithAuditRepo(t *testing.T, wrapAuditRepo func(app.Repo) app.Re
 
 	h := httpapi.New(httpapi.Deps{
 		Version: "test", SchemaVersion: sqlite.SchemaVersion,
-		Login:      app.NewLoginService(testAdminPW),
-		Secrets:    app.NewSecretService(repo, sealer),
-		Identity:   app.NewIdentityService(repo, registry, sealer, audit),
-		Providers:  app.NewProviderService(repo, registry),
-		Users:      app.NewUserService(repo, registry, sealer),
-		UserGroups: app.NewUserGroupService(repo),
-		Grants:     app.NewGrantService(repo),
-		Export:     app.NewExportService(repo, sealer),
-		Audit:      audit,
-		Tokens:     tokens,
-		Settings:   app.NewSettingsService(repo),
-		Static:     web.Dist,
+		Login:          app.NewLoginService(testAdminPW),
+		Secrets:        app.NewSecretService(repo, sealer),
+		Identity:       app.NewIdentityService(repo, registry, sealer, audit),
+		Providers:      app.NewProviderService(repo, registry),
+		Users:          app.NewUserService(repo, registry, sealer),
+		UserGroups:     app.NewUserGroupService(repo),
+		Grants:         app.NewGrantService(repo),
+		Export:         app.NewExportService(repo, sealer),
+		Audit:          audit,
+		Tokens:         tokens,
+		Settings:       app.NewSettingsService(repo),
+		Static:         web.Dist,
 		LoginRateLimit: 1000,
 	})
 	srv := httptest.NewServer(h)

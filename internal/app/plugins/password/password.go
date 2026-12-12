@@ -30,9 +30,9 @@ var _ plugins.PluginType = (*Plugin)(nil)
 // New 返回账号口令插件。
 func New() *Plugin { return &Plugin{} }
 
-func (p *Plugin) Type() string   { return typeName }
-func (p *Plugin) Label() string  { return "账号口令 (Basic Auth)" }
-func (p *Plugin) Builtin() bool  { return true }
+func (p *Plugin) Type() string  { return typeName }
+func (p *Plugin) Label() string { return "账号口令 (Basic Auth)" }
+func (p *Plugin) Builtin() bool { return true }
 
 func (p *Plugin) Match(r *http.Request) bool {
 	return basicUserPass(r) != nil

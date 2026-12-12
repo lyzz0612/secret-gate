@@ -8,6 +8,7 @@ import (
 	"github.com/lyzz0612/deploy-center/internal/app"
 	"github.com/lyzz0612/deploy-center/internal/domain"
 )
+
 // ---------- 登录 / 会话 ----------
 
 func (s *server) handleLogin(w http.ResponseWriter, r *http.Request) {
@@ -386,17 +387,36 @@ func (s *server) handleCreateUser(w http.ResponseWriter, r *http.Request) {
 		Display    string `json:"display"`
 		Password   string `json:"password"`
 	}
+	event := domain.AuditEvent{
+		EventType: domain.AuditEventUserRegister, Result: domain.AuditResultFailure,
+		SourceIP: requestSourceIP(r), Detail: domain.AuditDetail{Method: "manual"},
+	}
 	if err := readJSON(w, r, &body); err != nil {
+		event.Detail.Reason = err.Error()
+		s.recordAudit(r.Context(), event)
 		writeErr(w, http.StatusBadRequest, err.Error())
 		return
 	}
+	event.ProviderType = body.Type
+	event.ExternalID = body.ExternalID
+	event.Display = body.Display
+
 	u, plain, err := s.deps.Users.Create(r.Context(), app.CreateUserReq{
 		Type: body.Type, ExternalID: body.ExternalID, Display: body.Display, Password: body.Password,
 	})
 	if err != nil {
+		event.Detail.Reason = err.Error()
+		s.recordAudit(r.Context(), event)
 		mapErr(w, err)
 		return
 	}
+	event.Result = domain.AuditResultSuccess
+	event.UserID = u.ID
+	event.ProviderType = u.ProviderType
+	event.ExternalID = u.ExternalID
+	event.Display = u.Display
+	event.Detail.Role = u.Role
+	s.recordAudit(r.Context(), event)
 	writeJSON(w, http.StatusCreated, map[string]any{"user": userDTO(u), "credential": plain})
 }
 

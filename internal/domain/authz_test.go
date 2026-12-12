@@ -23,9 +23,9 @@ func TestVisibleTargets(t *testing.T) {
 		{ID: 3, SubjectKind: "group", SubjectID: 100, TargetKind: "group", TargetID: 52},
 		{ID: 4, SubjectKind: "group", SubjectID: 200, TargetKind: "group", TargetID: 53}, // 不在的组
 		{ID: 5, SubjectKind: "user", SubjectID: 7, TargetKind: "secret", TargetID: 900},
-		{ID: 6, SubjectKind: "unknown", SubjectID: 7, TargetKind: "group", TargetID: 54},  // 非法主体
-		{ID: 7, SubjectKind: "user", SubjectID: 7, TargetKind: "unknown", TargetID: 55},   // 非法目标
-		{ID: 8, SubjectKind: "user", SubjectID: 7, TargetKind: "group", TargetID: 50},     // 与 1 重复
+		{ID: 6, SubjectKind: "unknown", SubjectID: 7, TargetKind: "group", TargetID: 54}, // 非法主体
+		{ID: 7, SubjectKind: "user", SubjectID: 7, TargetKind: "unknown", TargetID: 55},  // 非法目标
+		{ID: 8, SubjectKind: "user", SubjectID: 7, TargetKind: "group", TargetID: 50},    // 与 1 重复
 	}
 
 	t.Run("个人与用户组并集", func(t *testing.T) {

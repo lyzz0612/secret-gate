@@ -32,9 +32,9 @@ type Deps struct {
 	Grants        *app.GrantService
 	Export        *app.ExportService
 	Audit         *app.AuditService
-	Tokens        *app.TokenService   // /v1 短期 token 签发与验证
+	Tokens        *app.TokenService    // /v1 短期 token 签发与验证
 	Settings      *app.SettingsService // 运行时设置（token TTL 等）
-	Static        fs.FS // web/dist
+	Static        fs.FS                // web/dist
 
 	// 登录限流（测试可注入）；零值 = 每 IP 每分钟 10 次
 	LoginRateLimit  int
