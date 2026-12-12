@@ -31,6 +31,7 @@ type Deps struct {
 	UserGroups    *app.UserGroupService
 	Grants        *app.GrantService
 	Export        *app.ExportService
+	Audit         *app.AuditService
 	Tokens        *app.TokenService   // /v1 短期 token 签发与验证
 	Settings      *app.SettingsService // 运行时设置（token TTL 等）
 	Static        fs.FS // web/dist
@@ -124,7 +125,8 @@ func (s *server) routes() http.Handler {
 	mux.HandleFunc("POST /admin/api/grants", s.requireSession(s.handleCreateGrant))
 	mux.HandleFunc("DELETE /admin/api/grants/{id}", s.requireSession(s.handleDeleteGrant))
 
-	// 被拒记录
+	// 审计与被拒记录
+	mux.HandleFunc("GET /admin/api/audit", s.requireSession(s.handleAudit))
 	mux.HandleFunc("GET /admin/api/rejections", s.requireSession(s.handleRejections))
 
 	// CI 侧两跳：凭证换票 → 票导出

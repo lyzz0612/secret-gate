@@ -77,6 +77,22 @@ type Repo interface {
 	GrantsForSubjects(ctx context.Context, userID int64, groupIDs []int64) ([]domain.Grant, error)
 	CreateGrant(ctx context.Context, g domain.Grant, now string) (domain.Grant, error)
 	DeleteGrant(ctx context.Context, id int64) error
+
+	// audit events
+	AppendAuditEvent(ctx context.Context, event domain.AuditEvent, expiredBefore string, maxEvents int) error
+	CleanupAuditEvents(ctx context.Context, expiredBefore string, maxEvents int) error
+	ListAuditEvents(ctx context.Context, filter AuditFilter) ([]domain.AuditEvent, int64, error)
+}
+
+// AuditFilter 审计查询条件；时间均为 RFC3339 UTC 字符串，便于与 created_at 字典序比较。
+type AuditFilter struct {
+	User      string
+	EventType string
+	Result    string
+	From      string
+	To        string
+	Limit     int
+	Offset    int
 }
 
 // OverviewCounts 总览页计数。

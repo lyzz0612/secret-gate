@@ -92,3 +92,37 @@ type UserGroup struct {
 	Description string `json:"description"`
 	CreatedAt   string `json:"created_at"`
 }
+
+const (
+	AuditEventUserRegister = "user.register"
+	AuditEventAuth         = "auth"
+	AuditEventSecretExport = "secret.export"
+	AuditResultSuccess     = "success"
+	AuditResultFailure     = "failure"
+)
+
+// AuditDetail 是事件的非索引元数据；密钥只记录 group/key 名，不记录值或凭证。
+type AuditDetail struct {
+	Method   string   `json:"method,omitempty"`
+	Instance string   `json:"instance,omitempty"`
+	Group    string   `json:"group,omitempty"`
+	Format   string   `json:"format,omitempty"`
+	Role     string   `json:"role,omitempty"`
+	Masked   *bool    `json:"masked,omitempty"`
+	Keys     []string `json:"keys,omitempty"`
+	Reason   string   `json:"reason,omitempty"`
+}
+
+// AuditEvent 保存发生时的用户身份快照；用户之后改名或删除不影响历史记录。
+type AuditEvent struct {
+	ID           int64       `json:"id"`
+	CreatedAt    string      `json:"created_at"`
+	EventType    string      `json:"event_type"`
+	Result       string      `json:"result"`
+	UserID       int64       `json:"user_id,omitempty"`
+	ProviderType string      `json:"provider_type"`
+	ExternalID   string      `json:"external_id"`
+	Display      string      `json:"display"`
+	SourceIP     string      `json:"source_ip"`
+	Detail       AuditDetail `json:"detail"`
+}

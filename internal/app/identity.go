@@ -5,6 +5,7 @@ import (
 	"encoding/json"
 	"errors"
 	"fmt"
+	"log"
 	"net/http"
 	"sync"
 	"time"
@@ -53,22 +54,40 @@ type IdentityService struct {
 	repo     Repo
 	registry *plugins.Registry
 	creds    credentials
+	audit    AuditRecorder
 	now      func() time.Time
 
 	mu         sync.Mutex
 	rejections []Rejection
 }
 
-func NewIdentityService(repo Repo, registry *plugins.Registry, seal Sealer) *IdentityService {
-	return &IdentityService{repo: repo, registry: registry, creds: credentials{seal: seal}, now: time.Now}
+func NewIdentityService(repo Repo, registry *plugins.Registry, seal Sealer, audit AuditRecorder) *IdentityService {
+	return &IdentityService{repo: repo, registry: registry, creds: credentials{seal: seal}, audit: audit, now: time.Now}
 }
 
+// recordRejection 同时更新内存被拒面板与持久化审计（两条路径互不影响）。
 func (s *IdentityService) recordRejection(r Rejection) {
 	s.mu.Lock()
-	defer s.mu.Unlock()
 	s.rejections = append(s.rejections, r)
 	if len(s.rejections) > 50 {
 		s.rejections = s.rejections[len(s.rejections)-50:]
+	}
+	s.mu.Unlock()
+
+	externalID := r.ExtID
+	if r.Type == "appkey" {
+		// AppKey 解析后的 ExtID 是凭证哈希，不是用户标识；失败审计无需保存它。
+		externalID = ""
+	}
+	event := domain.AuditEvent{
+		CreatedAt: r.TS.UTC().Format(time.RFC3339), EventType: domain.AuditEventAuth,
+		Result: domain.AuditResultFailure, ProviderType: r.Type, ExternalID: externalID,
+		Display: r.Display, SourceIP: r.SourceIP,
+		Detail: domain.AuditDetail{Instance: r.Instance, Reason: r.Reason},
+	}
+	if err := s.audit.Record(context.Background(), event); err != nil {
+		log.Printf("audit: 认证失败事件持久化失败 type=%s ext_id=%s instance=%s source_ip=%s reason=%q err=%v",
+			r.Type, r.ExtID, r.Instance, r.SourceIP, r.Reason, err)
 	}
 }
 

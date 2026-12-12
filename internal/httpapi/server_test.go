@@ -53,17 +53,19 @@ func newServer(t *testing.T, loginRateLimit int) http.Handler {
 	if err != nil {
 		t.Fatal(err)
 	}
+	audit := app.NewAuditService(repo)
 	return httpapi.New(httpapi.Deps{
 		Version:         "test",
 		SchemaVersion:   sqlite.SchemaVersion,
 		Login:           app.NewLoginService(testAdminPW),
 		Secrets:         app.NewSecretService(repo, sealer),
-		Identity:        app.NewIdentityService(repo, registry, sealer),
+		Identity:        app.NewIdentityService(repo, registry, sealer, audit),
 		Providers:       app.NewProviderService(repo, registry),
 		Users:           app.NewUserService(repo, registry, sealer),
 		UserGroups:      app.NewUserGroupService(repo),
 		Grants:          app.NewGrantService(repo),
 		Export:          app.NewExportService(repo, sealer),
+		Audit:           audit,
 		Tokens:          tokens,
 		Settings:        app.NewSettingsService(repo),
 		Static:          web.Dist,

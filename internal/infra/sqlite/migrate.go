@@ -17,10 +17,13 @@ var v2SQL string
 //go:embed migration_v3.sql
 var v3SQL string
 
-// SchemaVersion 当前 schema 版本（= migrations 数量）。
-const SchemaVersion = 3
+//go:embed migration_v4.sql
+var v4SQL string
 
-var migrations = []string{schemaSQL, v2SQL, v3SQL}
+// SchemaVersion 当前 schema 版本（= migrations 数量）。
+const SchemaVersion = 4
+
+var migrations = []string{schemaSQL, v2SQL, v3SQL, v4SQL}
 
 type execer interface {
 	ExecContext(ctx context.Context, query string, args ...any) (sql.Result, error)

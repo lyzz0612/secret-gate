@@ -122,6 +122,11 @@ type exportEnv struct {
 }
 
 func newExportEnv(t *testing.T) *exportEnv {
+	return newExportEnvWithAuditRepo(t, nil)
+}
+
+// newExportEnvWithAuditRepo 允许替换审计写入所依赖的 Repo（用于验证降级路径）。
+func newExportEnvWithAuditRepo(t *testing.T, wrapAuditRepo func(app.Repo) app.Repo) *exportEnv {
 	t.Helper()
 	repo, err := sqlite.Open(filepath.Join(t.TempDir(), "app.db"))
 	if err != nil {
@@ -156,16 +161,23 @@ func newExportEnv(t *testing.T) *exportEnv {
 		t.Fatal(err)
 	}
 
+	var auditRepo app.Repo = repo
+	if wrapAuditRepo != nil {
+		auditRepo = wrapAuditRepo(auditRepo)
+	}
+	audit := app.NewAuditService(auditRepo)
+
 	h := httpapi.New(httpapi.Deps{
 		Version: "test", SchemaVersion: sqlite.SchemaVersion,
 		Login:      app.NewLoginService(testAdminPW),
 		Secrets:    app.NewSecretService(repo, sealer),
-		Identity:   app.NewIdentityService(repo, registry, sealer),
+		Identity:   app.NewIdentityService(repo, registry, sealer, audit),
 		Providers:  app.NewProviderService(repo, registry),
 		Users:      app.NewUserService(repo, registry, sealer),
 		UserGroups: app.NewUserGroupService(repo),
 		Grants:     app.NewGrantService(repo),
 		Export:     app.NewExportService(repo, sealer),
+		Audit:      audit,
 		Tokens:     tokens,
 		Settings:   app.NewSettingsService(repo),
 		Static:     web.Dist,
