@@ -96,18 +96,23 @@ func run(args []string) error {
 	if err != nil {
 		return err
 	}
+	audit := app.NewAuditService(repo)
+	if err := audit.Cleanup(context.Background()); err != nil {
+		return fmt.Errorf("清理审计日志: %w", err)
+	}
 
 	h := httpapi.New(httpapi.Deps{
 		Version:       version,
 		SchemaVersion: sqlite.SchemaVersion,
 		Login:         app.NewLoginService(adminPassword),
 		Secrets:       app.NewSecretService(repo, sealer),
-		Identity:      app.NewIdentityService(repo, registry, sealer),
+		Identity:      app.NewIdentityService(repo, registry, sealer, audit),
 		Providers:     app.NewProviderService(repo, registry),
 		Users:         app.NewUserService(repo, registry, sealer),
 		UserGroups:    app.NewUserGroupService(repo),
 		Grants:        app.NewGrantService(repo),
 		Export:        app.NewExportService(repo, sealer),
+		Audit:         audit,
 		Tokens:        tokens,
 		Settings:      app.NewSettingsService(repo),
 		Static:        web.Dist,
